@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 7 – The Whisper Room</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #020617;
+      font-family: "Poppins", sans-serif;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Vignette + spotlight */
+    .room {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at center,
+          rgba(15, 23, 42, 0.9) 0,
+          #020617 52%),
+        radial-gradient(circle at 50% 10%,
+          rgba(15, 23, 42, 0.35),
+          transparent 60%);
+      box-shadow: inset 0 0 160px #000;
+      z-index: 0;
+    }
+
+    .spotlight {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 520px;
+      max-width: 90%;
+      height: 520px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at center,
+        rgba(248, 250, 252, 0.08),
+        transparent 70%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .dust {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(148, 163, 184, 0.16) 1px, transparent 0),
+        radial-gradient(circle, rgba(15, 23, 42, 0.7) 1px, transparent 0);
+      background-size: 120px 120px, 80px 80px;
+      opacity: 0.18;
+      mix-blend-mode: soft-light;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Text block in center */
+    .content {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .whisper-label {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 18px;
+    }
+
+    .line {
+      font-size: 20px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      min-height: 1.5em;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .line.show {
+      opacity: 1;
+    }
+
+    .line span.char {
+      opacity: 0;
+      display: inline-block;
+      white-space: pre; /* <<< FIX: SPACES ARE NOW PRESERVED */
+    }
+
+    .line span.char.visible {
+      opacity: 1;
+      transition: opacity 0.08s ease;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.1em;
+      margin-left: 2px;
+      background: rgba(248, 250, 252, 0.9);
+      border-radius: 999px;
+      opacity: 0;
+      animation: blink 1s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 0.8; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* Fade to next level */
+    .fade-overlay {
+      position: fixed;
+      inset: 0;
+      background: #020617;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.3s ease;
+      z-index: 5;
+    }
+
+    .fade-overlay.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="room"></div>
+  <div class="dust"></div>
+  <div class="spotlight"></div>
+  <div id="fadeOverlay" class="fade-overlay"></div>
+
+  <main class="content">
+    <div class="whisper-label">WHISPERED THOUGHTS</div>
+
+    <p id="line1" class="line"></p>
+    <p id="line2" class="line"></p>
+    <p id="line3" class="line"></p>
+    <p id="line4" class="line"></p>
+  </main>
+
+  <script>
+    const lines = [
+      "Sometimes I talk less…",
+      "but I feel more.",
+      "And most of those feelings…",
+      "are because of you."
+    ];
+
+    const elements = [
+      document.getElementById("line1"),
+      document.getElementById("line2"),
+      document.getElementById("line3"),
+      document.getElementById("line4")
+    ];
+
+    const fadeOverlay = document.getElementById("fadeOverlay");
+
+    let currentLine = 0;
+
+    function typeLine(index, callback) {
+      const text = lines[index];
+      const el = elements[index];
+
+      el.innerHTML = "";
+      el.classList.add("show");
+
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < text.length; i++) {
+        const span = document.createElement("span");
+        span.textContent = text[i];
+        span.classList.add("char");
+        frag.appendChild(span);
+      }
+
+      const cursor = document.createElement("span");
+      cursor.classList.add("cursor");
+      frag.appendChild(cursor);
+
+      el.appendChild(frag);
+
+      const chars = el.querySelectorAll(".char");
+      let charIndex = 0;
+
+      function revealChar() {
+        if (charIndex < chars.length) {
+          chars[charIndex].classList.add("visible");
+          charIndex++;
+          setTimeout(revealChar, 50); // typing speed
+        } else {
+          // hold line, then fade cursor + callback
+          setTimeout(() => {
+            cursor.remove();
+            if (callback) callback();
+          }, 900);
+        }
+      }
+
+      setTimeout(revealChar, 80);
+    }
+
+    function startSequence() {
+      typeLine(0, () => {
+        typeLine(1, () => {
+          typeLine(2, () => {
+            typeLine(3, () => {
+              // fade to next after final line
+              setTimeout(() => {
+                fadeOverlay.classList.add("show");
+                setTimeout(() => {
+                  window.location.href = "level8.html";
+                }, 1400);
+              }, 1400);
+            });
+          });
+        });
+      });
+    }
+
+    setTimeout(startSequence, 700);
+  </script>
+</body>
+</html>

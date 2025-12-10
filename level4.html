@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 4 – Emotion Unlock Door</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #020617 0, #020617 40%, transparent 65%),
+        radial-gradient(circle at bottom, #111827 0, #020617 70%);
+      font-family: "Poppins", sans-serif;
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Background particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.4);
+      box-shadow: 0 0 10px rgba(248, 250, 252, 0.7);
+      animation: floatUp 12s linear infinite;
+      opacity: 0.35;
+    }
+
+    .particle:nth-child(1) { left: 8%; animation-duration: 15s; }
+    .particle:nth-child(2) { left: 22%; animation-duration: 11s; animation-delay: 2s; }
+    .particle:nth-child(3) { left: 39%; animation-duration: 14s; animation-delay: 1s; }
+    .particle:nth-child(4) { left: 56%; animation-duration: 12s; animation-delay: 3s; }
+    .particle:nth-child(5) { left: 71%; animation-duration: 16s; animation-delay: 4s; }
+    .particle:nth-child(6) { left: 84%; animation-duration: 10s; animation-delay: 5s; }
+    .particle:nth-child(7) { left: 93%; animation-duration: 18s; animation-delay: 1s; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(110vh); }
+      100% { transform: translateY(-20vh); }
+    }
+
+    /* Flash when door explodes */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center,
+        rgba(248, 250, 252, 1) 0,
+        rgba(248, 250, 252, 0.7) 30%,
+        rgba(15, 23, 42, 1) 80%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 3;
+    }
+
+    .flash-overlay.show {
+      opacity: 1;
+    }
+
+    /* Main container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 880px;
+      width: 94%;
+      padding: 26px 26px 30px;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.98));
+      box-shadow:
+        0 0 50px rgba(15, 23, 42, 1),
+        0 0 120px rgba(15, 23, 42, 1);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      overflow: hidden;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #fee2e2;
+      background: rgba(127, 29, 29, 0.6);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f97316;
+      box-shadow: 0 0 10px #f97316;
+    }
+
+    .title-block h1 {
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .title-block p {
+      font-size: 13px;
+      color: #e5e7eb;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    /* Layout: left text, right door */
+    .content-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 26px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .content-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .info-block {
+      font-size: 13px;
+      color: #d1d5db;
+    }
+
+    .info-block p + p {
+      margin-top: 8px;
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #fbbf24;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* Code input */
+    .code-area {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .code-label {
+      font-size: 12px;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .code-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .code-input {
+      width: 120px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: #f9fafb;
+      font-size: 16px;
+      letter-spacing: 0.6em;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .code-input:focus {
+      border-color: rgba(248, 250, 252, 0.9);
+      box-shadow:
+        0 0 18px rgba(248, 250, 252, 0.3),
+        0 0 36px rgba(248, 113, 113, 0.4);
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    .unlock-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4b5563, #020617);
+      color: #9ca3af;
+      opacity: 0.8;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .unlock-btn.active {
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      color: #f9fafb;
+      opacity: 1;
+      box-shadow:
+        0 10px 30px rgba(248, 113, 113, 0.6),
+        0 0 24px rgba(252, 211, 77, 0.8);
+    }
+
+    .unlock-btn.active:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.03);
+    }
+
+    .unlock-btn.active:active {
+      transform: translateY(0) scale(0.97);
+      filter: brightness(0.96);
+    }
+
+    .status-text {
+      font-size: 12px;
+      margin-top: 6px;
+      min-height: 18px;
+      color: #9ca3af;
+    }
+
+    .status-text.error {
+      color: #fca5a5;
+    }
+
+    .status-text.success {
+      color: #bbf7d0;
+    }
+
+    /* Door visual */
+    .door-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .door-base {
+      position: relative;
+      width: 260px;
+      height: 360px;
+      border-radius: 26px;
+      background:
+        linear-gradient(160deg, #020617 0%, #111827 45%, #020617 100%);
+      box-shadow:
+        0 0 40px rgba(0, 0, 0, 0.9),
+        0 0 90px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+    }
+
+    /* glowing cracks */
+    .door-cracks {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(252, 211, 77, 0.2), transparent 60%),
+        radial-gradient(circle at 70% 30%, rgba(252, 165, 165, 0.2), transparent 60%),
+        radial-gradient(circle at 40% 70%, rgba(252, 211, 77, 0.25), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .crack-line {
+      position: absolute;
+      width: 2px;
+      height: 120%;
+      background: linear-gradient(
+        to bottom,
+        rgba(250, 250, 250, 0.1),
+        rgba(252, 211, 77, 0.9),
+        rgba(248, 113, 113, 0.0)
+      );
+      filter: blur(0.5px);
+    }
+
+    .crack-line:nth-child(1) {
+      left: 35%;
+      top: -10%;
+      transform: rotate(-8deg);
+    }
+
+    .crack-line:nth-child(2) {
+      left: 62%;
+      top: -10%;
+      transform: rotate(6deg);
+    }
+
+    .crack-line:nth-child(3) {
+      left: 49%;
+      top: -10%;
+      transform: rotate(0deg);
+      opacity: 0.9;
+    }
+
+    .door-rivets {
+      position: absolute;
+      inset: 14px;
+      border-radius: 20px;
+      border: 1px dashed rgba(55, 65, 81, 0.9);
+    }
+
+    .door-plate {
+      position: absolute;
+      inset: 40px 60px;
+      border-radius: 18px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background:
+        radial-gradient(circle at top, rgba(55, 65, 81, 0.9), rgba(15, 23, 42, 1));
+      box-shadow:
+        inset 0 0 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .door-lock-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 62px;
+      height: 62px;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      border: 3px solid rgba(31, 41, 55, 1);
+      box-shadow:
+        0 0 22px rgba(0, 0, 0, 0.9),
+        0 0 35px rgba(248, 250, 252, 0.15);
+      background: radial-gradient(circle at center,
+        rgba(250, 250, 250, 0.1),
+        rgba(15, 23, 42, 1));
+    }
+
+    .door-lock-core {
+      position: absolute;
+      inset: 12px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center,
+        rgba(252, 211, 77, 0.4),
+        rgba(127, 29, 29, 1));
+      box-shadow:
+        0 0 26px rgba(252, 211, 77, 0.9),
+        0 0 46px rgba(248, 113, 113, 0.8);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .door-floor-glow {
+      position: absolute;
+      left: 50%;
+      bottom: -18px;
+      transform: translateX(-50%);
+      width: 180%;
+      height: 80px;
+      background: radial-gradient(ellipse at center,
+        rgba(248, 250, 252, 0.2),
+        transparent 70%);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    /* door explosion / open animation */
+    .door-base.exploding {
+      animation: doorExplode 0.7s forwards;
+    }
+
+    @keyframes doorExplode {
+      0% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+        filter: blur(0);
+      }
+      60% {
+        transform: scale(1.06) translateY(-6px);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(0.96) translateY(40px);
+        opacity: 0;
+        filter: blur(3px);
+      }
+    }
+
+    .door-open .door-lock-core {
+      opacity: 1;
+    }
+
+    .door-open .door-floor-glow {
+      opacity: 1;
+    }
+
+    /* Message after door opens */
+    .message-block {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(55, 65, 81, 0.9);
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: max-height 0.7s ease, opacity 0.7s ease, transform 0.7s ease;
+      overflow: hidden;
+    }
+
+    .message-block.show {
+      max-height: 200px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message-line {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .message-line + .message-line {
+      margin-top: 2px;
+    }
+
+    .actions-row {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .next-btn {
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.18s ease;
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    }
+
+    .next-btn.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      box-shadow:
+        0 10px 26px rgba(22, 163, 74, 0.5),
+        0 0 18px rgba(187, 247, 208, 0.6);
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .next-btn:active {
+      transform: translateY(0);
+    }
+
+    .back-link {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .back-link a {
+      color: #e5e7eb;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(229, 231, 235, 0.6);
+    }
+
+    .back-link a:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background particles -->
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <!-- Flash overlay -->
+  <div id="flashOverlay" class="flash-overlay"></div>
+
+  <!-- Main content -->
+  <main class="container">
+    <div class="top-row">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 4 · EMOTION UNLOCK DOOR
+      </div>
+
+      <div class="title-block">
+        <h1>There is a door only you can open.</h1>
+        <p>A massive iron door with light already leaking through the cracks of it.</p>
+      </div>
+    </div>
+
+    <section class="content-row">
+      <!-- Left info / input -->
+      <div class="info-block">
+        <p>
+          Some doors open with keys, some with force.  
+          This one opens with something much softer.
+        </p>
+        <p>
+          It already knows your name. It already knows how you feel.  
+          You just have to tell it the right combination.
+        </p>
+
+        <p class="hint">
+          Hint: The password is hidden in your name.
+        </p>
+
+        <div class="code-area">
+          <div class="code-label">4-digit code</div>
+          <div class="code-input-wrap">
+            <input
+              id="codeInput"
+              class="code-input"
+              type="password"
+              inputmode="numeric"
+              maxlength="4"
+              autocomplete="off"
+              aria-label="4 digit code"
+            />
+            <button id="unlockButton" class="unlock-btn" disabled>
+              Unlock
+            </button>
+          </div>
+          <p id="statusText" class="status-text"></p>
+        </div>
+      </div>
+
+      <!-- Right door visual -->
+      <div class="door-wrap">
+        <div id="door" class="door-base">
+          <div class="door-rivets"></div>
+          <div class="door-plate"></div>
+          <div class="door-cracks">
+            <div class="crack-line"></div>
+            <div class="crack-line"></div>
+            <div class="crack-line"></div>
+          </div>
+          <div class="door-lock-ring">
+            <div class="door-lock-core"></div>
+          </div>
+          <div class="door-floor-glow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Message after open -->
+    <section id="messageBlock" class="message-block">
+      <p class="message-line">Some doors open easily…</p>
+      <p class="message-line">But this one opened because it’s you.</p>
+    </section>
+
+    <div class="actions-row">
+      <button id="nextButton" class="next-btn">
+        Proceed to Level 5
+      </button>
+    </div>
+
+    <p class="back-link">
+      or <a href="level3.html">step back to the dungeon</a>
+    </p>
+  </main>
+
+  <script>
+    const codeInput = document.getElementById("codeInput");
+    const unlockButton = document.getElementById("unlockButton");
+    const statusText = document.getElementById("statusText");
+    const door = document.getElementById("door");
+    const flashOverlay = document.getElementById("flashOverlay");
+    const messageBlock = document.getElementById("messageBlock");
+    const nextButton = document.getElementById("nextButton");
+
+    // Set your correct code here (4 digits)
+    const CORRECT_CODE = "9404";
+
+    function updateButtonState() {
+      const value = codeInput.value.trim();
+      if (value.length === 4) {
+        unlockButton.disabled = false;
+        unlockButton.classList.add("active");
+      } else {
+        unlockButton.disabled = true;
+        unlockButton.classList.remove("active");
+      }
+    }
+
+    codeInput.addEventListener("input", (e) => {
+      // allow only digits
+      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+      updateButtonState();
+      statusText.textContent = "";
+      statusText.classList.remove("error", "success");
+    });
+
+    unlockButton.addEventListener("click", () => {
+      const value = codeInput.value.trim();
+
+      if (value !== CORRECT_CODE) {
+        statusText.textContent = "The door stayed still. Try again.";
+        statusText.classList.remove("success");
+        statusText.classList.add("error");
+        door.classList.remove("exploding", "door-open");
+        door.offsetWidth; // reset animation
+        door.classList.add("shake");
+        // small shake using inline animation:
+        door.style.animation = "shakeDoor 0.3s ease";
+        setTimeout(() => {
+          door.style.animation = "";
+        }, 300);
+        return;
+      }
+
+      // Correct code
+      statusText.textContent = "It recognised you immediately.";
+      statusText.classList.remove("error");
+      statusText.classList.add("success");
+
+      // Flash + door open + explode
+      flashOverlay.classList.add("show");
+      door.classList.add("door-open");
+      door.classList.add("exploding");
+
+      setTimeout(() => {
+        flashOverlay.classList.remove("show");
+      }, 400);
+
+      // Show message and next button after a short delay
+      setTimeout(() => {
+        messageBlock.classList.add("show");
+        nextButton.classList.add("show");
+      }, 650);
+    });
+
+    nextButton.addEventListener("click", () => {
+      // When Level 5 is ready, this will take her there:
+      window.location.href = "level5.html";
+    });
+
+    // simple shake keyframes created via JS injection
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes shakeDoor {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        50% { transform: translateX(4px); }
+        75% { transform: translateX(-2px); }
+        100% { transform: translateX(0); }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>

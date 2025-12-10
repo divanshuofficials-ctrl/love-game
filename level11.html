@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 11 – The Final Heart Quest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #020617 0, #020617 50%, #000 100%);
+      font-family: "Poppins", sans-serif;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(148,163,184,0.35) 1px, transparent 0),
+        radial-gradient(circle, rgba(248,113,113,0.35) 1px, transparent 0);
+      background-size: 140px 140px, 90px 90px;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 94%;
+      max-width: 900px;
+      padding: 26px 24px 30px;
+      border-radius: 26px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(75,85,99,0.9);
+      box-shadow:
+        0 0 40px rgba(15,23,42,1),
+        0 0 110px rgba(15,23,42,1);
+      overflow: hidden;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(248,113,113,0.2);
+      color: #fecaca;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fb7185;
+      box-shadow: 0 0 10px #fb7185;
+    }
+
+    .title-block h1 { font-size: 24px; }
+
+    .title-block p {
+      font-size: 13px;
+      margin-top: 4px;
+      color: #e5e7eb;
+      opacity: 0.9;
+    }
+
+    .layout {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .info {
+      font-size: 13px;
+      color: #d1d5db;
+    }
+
+    .info p + p { margin-top: 8px; }
+
+    .status-text {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #9ca3af;
+      min-height: 20px;
+    }
+
+    .status-text.good { color: #bbf7d0; }
+
+    /* HEART BOARD */
+    .heart-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .heart-board {
+      position: relative;
+      width: 360px;
+      height: 320px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at top, rgba(30,64,175,0.4), transparent 70%),
+        radial-gradient(circle at bottom, #020617, #020617);
+      box-shadow:
+        0 0 35px rgba(15,23,42,1),
+        0 0 70px rgba(15,23,42,1);
+      overflow: hidden;
+    }
+
+    /* big heart boss (broken -> heal) */
+    .big-heart {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 220px;
+      height: 200px;
+      transform: translate(-50%, -50%) rotate(-45deg) scale(1);
+      background: radial-gradient(circle at 30% 30%, #fee2e2, #fb7185);
+      box-shadow:
+        0 0 40px rgba(248,113,113,0.7),
+        0 0 70px rgba(15,23,42,1);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .big-heart::before,
+    .big-heart::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fee2e2, #fb7185);
+    }
+
+    .big-heart::before { top: -50%; left: 0; }
+    .big-heart::after  { left: 50%; top: 0; }
+
+    .big-heart.broken {
+      filter: grayscale(0.3) brightness(0.8);
+      box-shadow:
+        0 0 24px rgba(148,163,184,0.7),
+        0 0 40px rgba(15,23,42,1);
+    }
+
+    .big-heart.pulse {
+      transform: translate(-50%, -50%) rotate(-45deg) scale(1.05);
+      box-shadow:
+        0 0 48px rgba(248,113,113,1),
+        0 0 90px rgba(251,191,36,1);
+    }
+
+    .big-heart.glow-final {
+      filter: none;
+      transform: translate(-50%, -50%) rotate(-45deg) scale(1.1);
+      box-shadow:
+        0 0 60px rgba(250,204,21,1),
+        0 0 120px rgba(251,191,36,1);
+    }
+
+    /* crack overlay */
+    .heart-crack {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(15,23,42,0.4), transparent 60%),
+        repeating-linear-gradient(
+          135deg,
+          transparent 0 6px,
+          rgba(15,23,42,0.65) 6px 7px
+        );
+      mix-blend-mode: multiply;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .big-heart.broken .heart-crack {
+      opacity: 0.8;
+    }
+
+    /* heal counter dots */
+    .heal-dots {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+    }
+
+    .heal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(51,65,85,0.9);
+      box-shadow: 0 0 4px rgba(15,23,42,1);
+    }
+
+    .heal-dot.filled {
+      background: #22c55e;
+      box-shadow:
+        0 0 8px rgba(34,197,94,1),
+        0 0 14px rgba(74,222,128,0.9);
+    }
+
+    /* explosion + final overlay heart */
+    .explosion {
+      position: absolute;
+      inset: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center,
+        rgba(252,211,77,1),
+        rgba(251,191,36,0.6),
+        rgba(248,250,252,0));
+      opacity: 0;
+      transform: scale(0.4);
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .explosion.show {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    .final-heart {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 220px;
+      height: 200px;
+      transform: translate(-50%, -50%) rotate(-45deg) scale(0.8);
+      background: radial-gradient(circle at 30% 30%, #fef3c7, #facc15);
+      box-shadow:
+        0 0 60px rgba(250,204,21,1),
+        0 0 130px rgba(251,191,36,1);
+      opacity: 0;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .final-heart::before,
+    .final-heart::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef3c7, #facc15);
+    }
+
+    .final-heart::before { top: -50%; left: 0; }
+    .final-heart::after  { left: 50%; top: 0; }
+
+    .final-heart.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) rotate(-45deg) scale(1);
+    }
+
+    /* text sequence */
+    .text-sequence {
+      margin-top: 24px;
+      text-align: center;
+      min-height: 60px;
+    }
+
+    .text-line {
+      font-size: 18px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .text-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .text-line + .text-line { margin-top: 4px; }
+
+    /* final dark overlay with question */
+    .final-overlay {
+      position: fixed;
+      inset: 0;
+      background: #020617;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .final-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .final-box {
+      text-align: center;
+      padding: 26px 24px 24px;
+      border-radius: 24px;
+      background: radial-gradient(circle at top, #111827, #020617);
+      border: 1px solid rgba(251,191,36,0.8);
+      box-shadow:
+        0 0 40px rgba(251,191,36,0.7),
+        0 0 80px rgba(15,23,42,1);
+      max-width: 320px;
+      width: 90%;
+    }
+
+    .final-question {
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .final-btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .final-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      box-shadow:
+        0 10px 26px rgba(22,163,74,0.5),
+        0 0 18px rgba(187,247,208,0.7);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .final-btn.secondary {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+    }
+
+    .final-btn:hover   { transform: translateY(-1px); }
+    .final-btn:active  {
+      transform: translateY(1px);
+      box-shadow:
+        0 6px 18px rgba(22,163,74,0.5),
+        0 0 12px rgba(187,247,208,0.7);
+    }
+
+    .back-link {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .back-link a {
+      color: #e5e7eb;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(229,231,235,0.7);
+    }
+    .back-link a:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <!-- Final YES / YES (obviously) overlay -->
+  <div id="finalOverlay" class="final-overlay">
+    <div class="final-box">
+      <p class="final-question">Will You Be Mine? ❤️</p>
+      <div class="final-btn-row">
+        <button class="final-btn">YES</button>
+        <button class="final-btn secondary">YES (obviously)</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="top-row">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 11 · FINAL HEART QUEST
+      </div>
+      <div class="title-block">
+        <h1>The last heart you have to fix.</h1>
+        <p>Tap the broken heart a few times until it finally feels okay again.</p>
+      </div>
+    </div>
+
+    <section class="layout">
+      <div class="info">
+        <p>
+          This is the boss level. The final heart.  
+          You’re the only one who can heal it.
+        </p>
+        <p>
+          Every gentle tap makes it beat a little softer, a little safer.  
+          When it’s ready, it will tell you how it really feels.
+        </p>
+        <p id="statusText" class="status-text">
+          Tap the heart to break the shield around it… then keep tapping to heal it.
+        </p>
+      </div>
+
+      <div class="heart-wrap">
+        <div class="heart-board">
+          <div id="bigHeart" class="big-heart broken">
+            <div class="heart-crack"></div>
+          </div>
+
+          <!-- heal progress -->
+          <div class="heal-dots" id="healDots"></div>
+
+          <!-- explosion + final heart -->
+          <div id="explosion" class="explosion"></div>
+          <div id="finalHeart" class="final-heart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- text sequence after completion -->
+    <section class="text-sequence">
+      <p id="line1" class="text-line">I Like You.</p>
+      <p id="line2" class="text-line">A Lot.</p>
+    </section>
+
+    <p class="back-link">
+      or <a href="level10.html">step back to the stars</a>
+    </p>
+  </main>
+
+  <script>
+    const bigHeart     = document.getElementById("bigHeart");
+    const statusText   = document.getElementById("statusText");
+    const explosion    = document.getElementById("explosion");
+    const finalHeart   = document.getElementById("finalHeart");
+    const line1        = document.getElementById("line1");
+    const line2        = document.getElementById("line2");
+    const finalOverlay = document.getElementById("finalOverlay");
+    const healDotsWrap = document.getElementById("healDots");
+
+    const HEAL_STEPS = 7; // kitni baar tap karna hai
+    let tapCount      = 0;
+    let completed     = false;
+
+    // progress dots create
+    for (let i = 0; i < HEAL_STEPS; i++) {
+      const d = document.createElement("div");
+      d.className = "heal-dot";
+      healDotsWrap.appendChild(d);
+    }
+    const healDots = Array.from(document.querySelectorAll(".heal-dot"));
+
+    bigHeart.addEventListener("click", () => {
+      if (completed) return;
+
+      tapCount++;
+
+      // small pulse animation
+      bigHeart.classList.add("pulse");
+      setTimeout(() => bigHeart.classList.remove("pulse"), 180);
+
+      // fill progress dot
+      if (tapCount <= HEAL_STEPS) {
+        healDots[tapCount - 1].classList.add("filled");
+      }
+
+      if (tapCount === 1) {
+        statusText.textContent = "Okay… you started. Keep tapping gently.";
+      } else if (tapCount < HEAL_STEPS) {
+        statusText.textContent = "It’s getting softer with every tap.";
+      }
+
+      if (tapCount >= HEAL_STEPS) {
+        onHeartHealed();
+      }
+    });
+    function onHeartHealed() {
+      completed = true;
+      statusText.textContent = "You didn’t just break it. You chose to fix it.";
+      statusText.classList.add("good");
+      bigHeart.classList.add("glow-final");
+      bigHeart.classList.remove("broken");
+
+      // explosion + golden overlay heart
+      setTimeout(() => {
+        explosion.classList.add("show");
+      }, 300);
+
+      setTimeout(() => {
+        finalHeart.classList.add("show");
+      }, 600);
+
+      // text sequence
+      setTimeout(() => {
+        line1.classList.add("show");
+      }, 1200);
+
+      setTimeout(() => {
+        line2.classList.add("show");
+      }, 2100);
+
+      // fade to black + final question
+      setTimeout(() => {
+        finalOverlay.classList.add("show");
+      }, 3400);
+    }
+
+    // YES / YES (obviously) buttons -> go to Level 12
+    const yesButtons = document.querySelectorAll(".final-btn");
+    yesButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.location.href = "level12.html";
+      });
+    });
+  </script>
+</body>
+</html>

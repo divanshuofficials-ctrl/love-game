@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 8 – The Heart Maze</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #020617 0, #020617 50%, #020617 100%);
+      font-family: "Poppins", sans-serif;
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Light haze */
+    .haze {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at top, rgba(236, 72, 153, 0.18), transparent 60%),
+        radial-gradient(circle at bottom, rgba(59, 130, 246, 0.16), transparent 65%);
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Main card */
+    .maze-container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      width: 94%;
+      padding: 26px 24px 30px;
+      border-radius: 28px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      box-shadow:
+        0 0 50px rgba(15, 23, 42, 1),
+        0 0 120px rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(244, 63, 94, 0.35);
+      color: #fecaca;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fb7185;
+      box-shadow: 0 0 10px #fb7185;
+    }
+
+    .title-block h1 {
+      font-size: 24px;
+    }
+
+    .title-block p {
+      font-size: 13px;
+      margin-top: 4px;
+      color: #e5e7eb;
+      opacity: 0.9;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Gate */
+    .gate {
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #020617, #111827);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gate-text {
+      font-size: 13px;
+      color: #e5e7eb;
+      opacity: 0.9;
+    }
+
+    .gate-status {
+      margin-top: 4px;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #f97316;
+    }
+
+    .gate-door {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center,
+        rgba(15, 23, 42, 0.9),
+        rgba(15, 23, 42, 1));
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.9s ease, opacity 0.9s ease;
+    }
+
+    .gate-light {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center,
+        rgba(251, 191, 36, 0.2),
+        transparent 70%);
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      pointer-events: none;
+    }
+
+    .gate.open .gate-door {
+      transform: translateY(-110%);
+      opacity: 0;
+    }
+
+    .gate.open .gate-light {
+      opacity: 1;
+    }
+
+    .gate.open .gate-status {
+      color: #bbf7d0;
+    }
+
+    /* Instructions & status */
+    .info-text {
+      font-size: 13px;
+      color: #d1d5db;
+      margin-bottom: 10px;
+    }
+
+    .start-hint {
+      font-size: 12px;
+      color: #f9a8d4;
+      margin-bottom: 10px;
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: #9ca3af;
+      min-height: 18px;
+      margin-top: 4px;
+    }
+
+    .status-text.highlight {
+      color: #bbf7d0;
+    }
+
+    /* Heart maze */
+    .maze-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .maze {
+      position: relative;
+      width: 320px;
+      height: 280px;
+    }
+
+    .heart-maze {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 240px;
+      height: 210px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(15, 23, 42, 1) 0,
+          rgba(15, 23, 42, 1) 6px,
+          rgba(30, 64, 175, 0.9) 6px,
+          rgba(30, 64, 175, 0.9) 9px
+        );
+      box-shadow:
+        0 0 35px rgba(236, 72, 153, 0.7),
+        0 0 65px rgba(59, 130, 246, 0.7);
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .heart-maze::before,
+    .heart-maze::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 210px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(15, 23, 42, 1) 0,
+          rgba(15, 23, 42, 1) 6px,
+          rgba(30, 64, 175, 0.9) 6px,
+          rgba(30, 64, 175, 0.9) 9px
+        );
+      border-radius: 50%;
+    }
+
+    .heart-maze::before {
+      top: -50%;
+      left: 0;
+    }
+
+    .heart-maze::after {
+      left: 50%;
+      top: 0;
+    }
+
+    .heart-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center,
+        rgba(15, 23, 42, 0.4),
+        transparent 70%);
+    }
+
+    /* Start + center zones */
+    .start-zone,
+    .center-zone {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      transform: rotate(45deg); /* reverse heart rotation illusion */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .start-zone {
+      bottom: 4%;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      border: 1px dashed rgba(251, 113, 133, 0.9);
+      background: radial-gradient(circle at center,
+        rgba(248, 113, 133, 0.35),
+        transparent 72%);
+      color: #fecaca;
+    }
+
+    .center-zone {
+      top: 24%;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      border: 1px dashed rgba(52, 211, 153, 0.9);
+      background: radial-gradient(circle at center,
+        rgba(22, 163, 74, 0.5),
+        transparent 70%);
+      color: #bbf7d0;
+      opacity: 0.15;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .maze-started .center-zone {
+      opacity: 0.9;
+    }
+
+    .maze-complete .center-zone {
+      transform: translateX(-50%) rotate(45deg) scale(1.06);
+    }
+
+    /* Glow trail hint */
+    .trail {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 85%, rgba(236, 72, 153, 0.32), transparent 55%),
+        radial-gradient(circle at 60% 60%, rgba(59, 130, 246, 0.32), transparent 55%),
+        radial-gradient(circle at 50% 35%, rgba(22, 163, 74, 0.38), transparent 50%);
+      opacity: 0.18;
+      mix-blend-mode: screen;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .maze-started .trail {
+      opacity: 0.5;
+    }
+
+    /* Message after reaching center */
+    .message-block {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(55, 65, 81, 0.9);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(6px);
+      transition: max-height 0.8s ease, opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .message-block.show {
+      max-height: 140px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message-line {
+      font-size: 16px;
+    }
+
+    .next-wrap {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .next-btn {
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(5px);
+      transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.18s ease;
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    }
+
+    .next-btn.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      box-shadow:
+        0 10px 30px rgba(22, 163, 74, 0.5),
+        0 0 18px rgba(187, 247, 208, 0.7);
+    }
+
+    .next-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .next-btn:active {
+      transform: translateY(0);
+    }
+
+    .back-link {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .back-link a {
+      color: #e5e7eb;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(229, 231, 235, 0.7);
+    }
+
+    .back-link a:hover {
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="haze"></div>
+
+  <main class="maze-container">
+    <div class="top-row">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 8 · THE HEART MAZE
+      </div>
+
+      <div class="title-block">
+        <h1>Find your way to the center of this heart.</h1>
+        <p>Move through the maze with your cursor. The middle is where everything truly matters.</p>
+      </div>
+    </div>
+
+    <!-- Gate -->
+    <section id="gate" class="gate">
+      <p class="gate-text">
+        A silent gate waits beyond the maze. It only opens when you reach the very center.
+      </p>
+      <p id="gateStatus" class="gate-status">GATE LOCKED</p>
+      <div class="gate-door"></div>
+      <div class="gate-light"></div>
+    </section>
+
+    <section class="layout">
+      <!-- Left: info -->
+      <div>
+        <p class="info-text">
+          Start at the bottom of the heart, then gently trace your way inwards.
+        </p>
+        <p class="start-hint">
+          Move your cursor into the <strong>Start</strong> circle first, then try to reach the center.
+        </p>
+        <p id="statusText" class="status-text">
+          The maze is calm, waiting for you to begin.
+        </p>
+      </div>
+
+      <!-- Right: heart maze -->
+      <div class="maze-wrap">
+        <div id="maze" class="maze">
+          <div class="heart-maze">
+            <div class="heart-overlay"></div>
+            <div class="trail"></div>
+
+            <div id="startZone" class="start-zone">
+              Start
+            </div>
+
+            <div id="centerZone" class="center-zone">
+              Center
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Message + next -->
+    <section id="messageBlock" class="message-block">
+      <p class="message-line">You’re the center of everything for me.</p>
+    </section>
+
+    <div class="next-wrap">
+      <button id="nextButton" class="next-btn">
+        Proceed to Level 9
+      </button>
+    </div>
+
+    <p class="back-link">
+      or <a href="level7.html">step back to the whisper room</a>
+    </p>
+  </main>
+
+  <script>
+    const maze = document.getElementById("maze");
+    const startZone = document.getElementById("startZone");
+    const centerZone = document.getElementById("centerZone");
+    const statusText = document.getElementById("statusText");
+    const gate = document.getElementById("gate");
+    const gateStatus = document.getElementById("gateStatus");
+    const messageBlock = document.getElementById("messageBlock");
+    const nextButton = document.getElementById("nextButton");
+
+    let started = false;
+    let complete = false;
+
+    startZone.addEventListener("mouseenter", () => {
+      if (complete) return;
+      started = true;
+      maze.classList.add("maze-started");
+      statusText.textContent = "Now keep moving in, slowly, towards the center.";
+      statusText.classList.remove("highlight");
+    });
+
+    maze.addEventListener("mouseleave", () => {
+      if (complete) return;
+      started = false;
+      maze.classList.remove("maze-started");
+      statusText.textContent = "The maze resets when you leave. Start again from the bottom.";
+      statusText.classList.remove("highlight");
+    });
+
+    centerZone.addEventListener("mouseenter", () => {
+      if (!started || complete) return;
+
+      complete = true;
+      maze.classList.add("maze-complete");
+      statusText.textContent = "You made it to the center.";
+      statusText.classList.add("highlight");
+
+      gate.classList.add("open");
+      gateStatus.textContent = "GATE OPEN";
+
+      messageBlock.classList.add("show");
+      nextButton.classList.add("show");
+    });
+
+    nextButton.addEventListener("click", () => {
+      // Next level file
+      window.location.href = "level9.html";
+    });
+  </script>
+</body>
+</html>

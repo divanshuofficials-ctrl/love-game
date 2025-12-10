@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 5 – The Riddle Forest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #020817, #030712 70%);
+      font-family: "Poppins", sans-serif;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* FIREFLIES */
+    .firefly {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 255, 200, 0.9);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(255, 255, 200, 1);
+      pointer-events: none;
+      opacity: 0;
+      animation: glowFly 6s infinite ease-in-out;
+    }
+
+    @keyframes glowFly {
+      0% { opacity: 0; transform: translate(0,0); }
+      20% { opacity: 1; }
+      50% { transform: translate(40px,-30px); }
+      70% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-30px,20px); }
+    }
+
+    .forest-container {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      width: 94%;
+      padding: 32px;
+      border-radius: 28px;
+      background: rgba(15,23,42,0.85);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 50px rgba(0,0,0,0.8);
+      border: 1px solid rgba(100,116,139,0.4);
+    }
+
+    /* Title Section */
+    .header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      background: rgba(34,197,94,0.25);
+      color: #bbf7d0;
+      text-transform: uppercase;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    h1 {
+      margin-top: 14px;
+      font-size: 26px;
+      font-weight: 600;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-top: 6px;
+    }
+
+    /* Stones Row */
+    .stones {
+      margin-top: 30px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stone {
+      width: 230px;
+      background: linear-gradient(145deg,#0f172a,#1e293b);
+      border: 1px solid rgba(148,163,184,0.4);
+      padding: 20px;
+      border-radius: 22px;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow:
+        0 0 25px rgba(15,23,42,1),
+        0 0 40px rgba(34,197,94,0.3);
+      position: relative;
+    }
+
+    .stone:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow:
+        0 0 35px rgba(34,197,94,0.7),
+        0 0 55px rgba(15,23,42,0.8);
+    }
+
+    .stone.solved {
+      border-color: #bbf7d0;
+      box-shadow:
+        0 0 35px rgba(34,197,94,1),
+        0 0 65px rgba(34,197,94,0.9);
+    }
+
+    .stone-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .riddle {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    /* Answers (appear on click) */
+    .answers {
+      margin-top: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .answer-btn {
+      background: rgba(51,65,85,0.7);
+      border: 1px solid rgba(100,116,139,0.6);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+
+    .answer-btn:hover {
+      background: rgba(34,197,94,0.35);
+    }
+
+    /* Success Effect */
+    .forest-light {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center,
+        rgba(34,197,94,0.2),
+        transparent 70%);
+      opacity: 0;
+      transition: opacity 1.4s ease;
+      z-index: 1;
+    }
+
+    .forest-light.show {
+      opacity: 1;
+    }
+
+    /* Path Opens */
+    .path-message {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 16px;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .path-message.show {
+      opacity: 1;
+    }
+
+    .next-btn {
+      display: block;
+      margin: 20px auto 0;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg,#22c55e,#16a34a);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(5px);
+      pointer-events: none;
+      transition: opacity 1s, transform 0.4s;
+    }
+
+    .next-btn.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      box-shadow:
+        0 10px 35px rgba(34,197,94,0.6),
+        0 0 20px rgba(187,247,208,0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FIREFLY BACKGROUND (Initially Hidden) -->
+  <div id="forestLight" class="forest-light"></div>
+
+  <!-- Fireflies created by JS -->
+
+  <main class="forest-container">
+    <div class="header">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 5 · THE RIDDLE FOREST
+      </div>
+
+      <h1>Solve the stones, and the forest will wake.</h1>
+      <p class="subtitle">Each stone carries a riddle. Answer all three to open the path ahead.</p>
+    </div>
+
+    <!-- Stone riddles -->
+    <section class="stones">
+
+      <!-- Stone 1 -->
+      <article class="stone" data-id="1">
+        <div class="stone-icon">🪨</div>
+        <div class="riddle">What makes my day instantly better?</div>
+
+        <div class="answers">
+          <button class="answer-btn" data-correct="false">Food</button>
+          <button class="answer-btn" data-correct="false">Sleep</button>
+          <button class="answer-btn" data-correct="true">You</button>
+        </div>
+      </article>
+
+      <!-- Stone 2 -->
+      <article class="stone" data-id="2">
+        <div class="stone-icon">✨</div>
+        <div class="riddle">What is something I can never unsee?</div>
+
+        <div class="answers">
+          <button class="answer-btn" data-correct="false">Movies</button>
+          <button class="answer-btn" data-correct="true">Your smile</button>
+          <button class="answer-btn" data-correct="false">Random memes</button>
+        </div>
+      </article>
+
+      <!-- Stone 3 -->
+      <article class="stone" data-id="3">
+        <div class="stone-icon">🌙</div>
+        <div class="riddle">What do I want more in my life?</div>
+
+        <div class="answers">
+          <button class="answer-btn" data-correct="false">Money</button>
+          <button class="answer-btn" data-correct="true">Time with you</button>
+          <button class="answer-btn" data-correct="false">Shoes</button>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Path opens message -->
+    <p id="pathMessage" class="path-message">
+      The forest glows softly… a path opens ahead.
+    </p>
+
+    <button id="nextButton" class="next-btn">
+      Proceed to Level 6
+    </button>
+  </main>
+
+  <script>
+    const stones = document.querySelectorAll(".stone");
+    const forestLight = document.getElementById("forestLight");
+    const pathMessage = document.getElementById("pathMessage");
+    const nextButton = document.getElementById("nextButton");
+
+    let solved = {
+      1: false,
+      2: false,
+      3: false
+    };
+
+    stones.forEach(stone => {
+      stone.addEventListener("click", () => {
+        stone.querySelector(".answers").style.display = "flex";
+      });
+
+      const answers = stone.querySelectorAll(".answer-btn");
+
+      answers.forEach(btn => {
+        btn.addEventListener("click", (event) => {
+          event.stopPropagation();
+
+          if (btn.dataset.correct === "true") {
+            stone.classList.add("solved");
+            stone.querySelector(".answers").style.display = "none";
+            solved[stone.dataset.id] = true;
+
+            checkForest();
+          } else {
+            btn.style.background = "rgba(239,68,68,0.4)";
+            setTimeout(() => btn.style.background = "rgba(51,65,85,0.7)", 600);
+          }
+        });
+      });
+    });
+
+    function checkForest() {
+      if (solved[1] && solved[2] && solved[3]) {
+        forestLight.classList.add("show");
+
+        createFireflies(22);
+
+        setTimeout(() => {
+          pathMessage.classList.add("show");
+          nextButton.classList.add("show");
+        }, 1200);
+      }
+    }
+
+    // Firefly generator
+    function createFireflies(count) {
+      for (let i = 0; i < count; i++) {
+        const fly = document.createElement("div");
+        fly.classList.add("firefly");
+        fly.style.left = Math.random() * 100 + "%";
+        fly.style.top = Math.random() * 100 + "%";
+        fly.style.animationDelay = (Math.random() * 6) + "s";
+        document.body.appendChild(fly);
+      }
+    }
+
+    nextButton.addEventListener("click", () => {
+      window.location.href = "level6.html";
+    });
+  </script>
+
+</body>
+</html>

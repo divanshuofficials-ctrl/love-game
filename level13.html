@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 13 – The Message</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #020617 0, #020617 50%, #000 100%);
+      font-family: "Poppins", sans-serif;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(148,163,184,0.35) 1px, transparent 0),
+        radial-gradient(circle, rgba(248,113,113,0.35) 1px, transparent 0);
+      background-size: 140px 140px, 90px 90px;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 94%;
+      max-width: 880px;
+      padding: 26px 24px 30px;
+      border-radius: 26px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(75,85,99,0.9);
+      box-shadow:
+        0 0 40px rgba(15,23,42,1),
+        0 0 110px rgba(15,23,42,1);
+      overflow: hidden;
+    }
+
+    .top-row {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(56,189,248,0.18);
+      color: #bae6fd;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-top: 12px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      margin-top: 6px;
+      opacity: 0.9;
+    }
+
+    .layout {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .ring-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .ring {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      border-radius: 999px;
+      background:
+        conic-gradient(from 0deg,
+          #f97316,
+          #ec4899,
+          #22c55e,
+          #38bdf8,
+          #f97316);
+      padding: 4px;
+      animation: spinRing 8s linear infinite;
+      box-shadow:
+        0 0 40px rgba(15,23,42,1),
+        0 0 60px rgba(24,24,27,1);
+    }
+
+    .ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, #020617, #020617 55%, #000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ring-inner::before {
+      content: "";
+      position: absolute;
+      inset: 28%;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(248,250,252,0.15), transparent 70%);
+      opacity: 0.9;
+    }
+
+    .ring-heart {
+      position: relative;
+      width: 70px;
+      height: 62px;
+      transform: rotate(-45deg);
+      background: radial-gradient(circle at 30% 30%, #fecaca, #fb7185);
+      box-shadow:
+        0 0 24px rgba(248,113,113,0.8),
+        0 0 40px rgba(251,191,36,0.8);
+      animation: beat 1.5s ease-in-out infinite;
+    }
+
+    .ring-heart::before,
+    .ring-heart::after {
+      content: "";
+      position: absolute;
+      width: 70px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fecaca, #fb7185);
+    }
+
+    .ring-heart::before { top: -50%; left: 0; }
+    .ring-heart::after  { left: 50%; top: 0; }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: rotate(-45deg) scale(1); }
+      50%      { transform: rotate(-45deg) scale(1.12); }
+    }
+
+    .message-area {
+      font-size: 14px;
+      color: #e5e7eb;
+      line-height: 1.6;
+    }
+
+    #typingText {
+      min-height: 110px;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      margin-left: 2px;
+      animation: blink 1s step-start infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .msg-block {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.95);
+      border: 1px solid rgba(148,163,184,0.7);
+      font-size: 13px;
+    }
+
+    .msg-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .msg-text {
+      font-size: 13px;
+      color: #e5e7eb;
+      word-break: break-word;
+    }
+
+    .msg-text span {
+      color: #f9fafb;
+    }
+
+    .copy-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(55,65,81,0.9);
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(75,85,99,1);
+      transform: translateY(-1px);
+    }
+
+    .copy-btn:active {
+      transform: translateY(1px);
+    }
+
+    .ig-link {
+      margin-top: 10px;
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      background: linear-gradient(135deg, #ec4899, #f97316);
+      color: #f9fafb;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow:
+        0 10px 24px rgba(236,72,153,0.5),
+        0 0 16px rgba(248,250,252,0.6);
+    }
+
+    .ig-link:hover { opacity: 0.97; }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .back-link {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .back-link a {
+      color: #e5e7eb;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(229,231,235,0.7);
+    }
+
+    .back-link a:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="top-row">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 13 · THE DM
+      </div>
+      <h1>This is the part where you answer.</h1>
+      <p class="subtitle">
+        Just one small message in my Instagram DMs decides the ending.
+      </p>
+    </section>
+
+    <section class="layout">
+      <!-- Left: rotating ring -->
+      <div class="ring-wrap">
+        <div class="ring">
+          <div class="ring-inner">
+            <div class="ring-heart"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: typing text + messages -->
+      <div class="message-area">
+        <div id="typingText"></div>
+
+        <div class="msg-block">
+          <p class="msg-label">If your answer is YES</p>
+          <p class="msg-text">
+            <span>Hey, I just finished your little game… and my answer is YES 💖</span>
+          </p>
+          <div class="copy-row">
+            <button class="copy-btn" data-type="yes">Copy YES message</button>
+          </div>
+        </div>
+
+        <div class="msg-block" style="margin-top: 10px;">
+          <p class="msg-label">If your answer is NO</p>
+          <p class="msg-text">
+            <span>sorry 555</span>
+          </p>
+          <div class="copy-row">
+            <button class="copy-btn" data-type="no">Copy NO message</button>
+          </div>
+        </div>
+
+        <!-- IG DM link: apna username yaha daalna -->
+        <a
+          href="https://www.instagram.com/someonestole__mycandyy?igsh=MWV1bzVubnFieTY2dQ=="
+          target="_blank"
+          class="ig-link"
+        >
+          Open Instagram DM
+        </a>
+
+        <p class="hint">
+          (Copy whichever line matches your answer, open my DMs, paste, and send.)
+        </p>
+      </div>
+    </section>
+
+    <p class="back-link">
+      or <a href="level12.html">go back to the golden screen</a>
+    </p>
+  </main>
+
+  <script>
+    // ---------- Typing effect ----------
+    const typingEl = document.getElementById("typingText");
+    const fullText =
+      "If your answer is YES, type this in my Instagram DMs.\n" +
+      "If your answer is NO, you can still tell me… I just hope you don’t.\n\n" +
+      "Either way, I want to hear it from you, not from the game.";
+
+    let idx = 0;
+    let displayHTML = "";
+
+    function typeNextChar() {
+      if (idx <= fullText.length) {
+        const ch = fullText.charAt(idx);
+        if (ch === "\n") {
+          displayHTML += "<br>";
+        } else {
+          displayHTML += ch;
+        }
+        typingEl.innerHTML = displayHTML + '<span class="cursor">|</span>';
+        idx++;
+        setTimeout(typeNextChar, 35); // typing speed
+      } else {
+        typingEl.innerHTML = displayHTML; // remove cursor at end
+      }
+    }
+
+    typeNextChar();
+
+    // ---------- Copy buttons ----------
+    const copyButtons = document.querySelectorAll(".copy-btn");
+
+    copyButtons.forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const type = btn.getAttribute("data-type");
+        let text = "";
+
+        if (type === "yes") {
+          text = "Hey, I just finished your little game… and my answer is YES 💖";
+        } else {
+          text = "sorry 555";
+        }
+
+        try {
+          await navigator.clipboard.writeText(text);
+          const original = btn.textContent;
+          btn.textContent = "Copied ✔";
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 2000);
+        } catch (e) {
+          const original = btn.textContent;
+          btn.textContent = "Copy failed 🙈";
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 2000);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

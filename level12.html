@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 12 – Heart Unlocked</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #0f172a 0, #020617 50%, #000 100%);
+      font-family: "Poppins", sans-serif;
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* subtle star / glow background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(248,250,252,0.35) 1px, transparent 0),
+        radial-gradient(circle, rgba(234,179,8,0.4) 1px, transparent 0);
+      background-size: 150px 150px, 100px 100px;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 94%;
+      max-width: 880px;
+      padding: 28px 24px 30px;
+      border-radius: 28px;
+      background: radial-gradient(circle at top, rgba(23,37,84,0.98), #020617);
+      border: 1px solid rgba(251,191,36,0.8);
+      box-shadow:
+        0 0 50px rgba(251,191,36,0.5),
+        0 0 120px rgba(15,23,42,1);
+      overflow: hidden;
+    }
+
+    /* golden aura inside card */
+    .inner-aura {
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(250,204,21,0.32), transparent 60%),
+        radial-gradient(circle at 10% 80%, rgba(248,113,113,0.3), transparent 65%),
+        radial-gradient(circle at 90% 70%, rgba(56,189,248,0.25), transparent 65%);
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .top-row {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(251,191,36,0.2);
+      color: #fef9c3;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #facc15;
+      box-shadow: 0 0 10px #facc15;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-top: 12px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      margin-top: 6px;
+      opacity: 0.9;
+    }
+
+    /* main text */
+    .victory-text {
+      margin-top: 26px;
+      text-align: center;
+    }
+
+    .victory-text h2 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .victory-text p {
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    /* small beating heart at the end */
+    .end-heart-wrap {
+      margin-top: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .end-heart {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      transform: rotate(-45deg);
+      background: radial-gradient(circle at 30% 30%, #fecaca, #fb7185);
+      animation: beat 1.4s infinite ease-in-out;
+      box-shadow:
+        0 0 18px rgba(248,113,113,0.8),
+        0 0 30px rgba(248,113,113,0.7);
+    }
+
+    .end-heart::before,
+    .end-heart::after {
+      content: "";
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fecaca, #fb7185);
+    }
+
+    .end-heart::before {
+      top: -50%;
+      left: 0;
+    }
+
+    .end-heart::after {
+      left: 50%;
+      top: 0;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: rotate(-45deg) scale(1); }
+      50% { transform: rotate(-45deg) scale(1.12); }
+    }
+
+    /* bottom heart + popup button */
+    .final-cta-area {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .heart-popup-wrapper {
+      position: relative;
+      width: 220px;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cta-heart {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      transform: rotate(-45deg);
+      background: radial-gradient(circle at 30% 30%, #fef3c7, #facc15);
+      box-shadow:
+        0 0 30px rgba(250,204,21,0.9),
+        0 0 60px rgba(251,191,36,0.9);
+      animation: ctaPulse 1.6s infinite ease-in-out;
+      transition: transform 0.4s ease;
+      cursor: pointer;
+    }
+
+    .cta-heart::before,
+    .cta-heart::after {
+      content: "";
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef3c7, #facc15);
+    }
+
+    .cta-heart::before {
+      top: -50%;
+      left: 0;
+    }
+
+    .cta-heart::after {
+      left: 50%;
+      top: 0;
+    }
+
+    @keyframes ctaPulse {
+      0%, 100% { transform: rotate(-45deg) scale(1); }
+      50% { transform: rotate(-45deg) scale(1.08); }
+    }
+
+    .heart-popup-wrapper.open .cta-heart {
+      transform: rotate(-45deg) scale(0.9);
+      animation: none;
+    }
+
+    /* popup card coming out of heart */
+    .cta-popup {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      width: 220px;
+      padding: 12px 14px 16px;
+      border-radius: 18px;
+      background: rgba(15,23,42,0.98);
+      border: 1px solid rgba(250,204,21,0.8);
+      box-shadow:
+        0 14px 40px rgba(15,23,42,0.9),
+        0 0 26px rgba(250,204,21,0.8);
+      opacity: 0;
+      pointer-events: none;
+      text-align: center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .heart-popup-wrapper.open .cta-popup {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+
+    .cta-popup-text {
+      font-size: 13px;
+      margin-bottom: 10px;
+      color: #fef9c3;
+    }
+
+    .cta-button {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      box-shadow:
+        0 10px 26px rgba(22,163,74,0.5),
+        0 0 16px rgba(187,247,208,0.7);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .cta-button:active {
+      transform: translateY(1px);
+      box-shadow:
+        0 6px 16px rgba(22,163,74,0.5),
+        0 0 10px rgba(187,247,208,0.7);
+    }
+
+    .reply-text {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #e5e7eb;
+      opacity: 0;
+      text-align: center;
+      transition: opacity 0.4s ease;
+    }
+
+    .reply-text.show {
+      opacity: 1;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 11px;
+      text-align: center;
+      color: #9ca3af;
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 6px;
+      height: 12px;
+      border-radius: 2px;
+      opacity: 0.9;
+      z-index: 5;
+      animation-name: confettiFall;
+      animation-timing-function: linear;
+      animation-iteration-count: 1;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* victory flash overlay */
+    .flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center,
+        rgba(250,250,250,0.9),
+        rgba(250,204,21,0.7),
+        rgba(15,23,42,1));
+      opacity: 0;
+      z-index: 4;
+      transition: opacity 0.6s ease;
+    }
+
+    .flash.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="flashOverlay" class="flash"></div>
+
+  <main class="container">
+    <div class="inner-aura"></div>
+
+    <section class="top-row">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 12 · HEART UNLOCKED
+      </div>
+      <h1>Victory.</h1>
+      <p class="subtitle">You made it through every level. There is only one thing left to say.</p>
+    </section>
+
+    <section class="victory-text">
+      <h2>Congratulations!<br/>You unlocked my heart.</h2>
+      <p>Thank you for choosing me.<br/>I promise to choose you — every day.</p>
+    </section>
+
+    <div class="end-heart-wrap">
+      <div class="end-heart"></div>
+    </div>
+
+    <!-- final CTA heart + popup button -->
+    <section class="final-cta-area">
+      <div id="heartPopupWrapper" class="heart-popup-wrapper">
+        <div id="ctaHeart" class="cta-heart"></div>
+
+        <div class="cta-popup">
+          <p class="cta-popup-text">
+            This is the part where a game ends…<br/>but our story can start.
+          </p>
+          <button id="beginButton" class="cta-button">
+            Begin life with me
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <p id="replyText" class="reply-text">
+      I’m serious about this part. I’ll wait for your answer, not the game’s.
+    </p>
+
+    <p class="footer-note">
+      (You can close this tab now… but I hope you don’t close on us.)
+    </p>
+  </main>
+
+  <!-- Optional: victory sound (replace src with your own file if you want) -->
+  <!-- <audio id="victorySound" src="victory.mp3"></audio> -->
+
+  <script>
+    const flashOverlay = document.getElementById("flashOverlay");
+    const heartPopupWrapper = document.getElementById("heartPopupWrapper");
+    const ctaHeart = document.getElementById("ctaHeart");
+    const beginButton = document.getElementById("beginButton");
+    const replyText = document.getElementById("replyText");
+    // const victorySound = document.getElementById("victorySound");
+
+    // Small golden flash + confetti on load
+    window.addEventListener("load", () => {
+      // Flash
+      flashOverlay.classList.add("show");
+      setTimeout(() => {
+        flashOverlay.classList.remove("show");
+      }, 600);
+
+      // Confetti
+      launchConfetti(60);
+
+      // Try to play victory sound (if you add a src above)
+      /*
+      try {
+        victorySound.volume = 0.7;
+        victorySound.play().catch(() => {});
+      } catch (e) {}
+      */
+
+      // After a short delay, open heart popup automatically
+      setTimeout(() => {
+        heartPopupWrapper.classList.add("open");
+      }, 1400);
+    });
+
+    // Also allow manual heart click to open (if not already)
+    ctaHeart.addEventListener("click", () => {
+      heartPopupWrapper.classList.add("open");
+    });
+
+    beginButton.addEventListener("click", () => {
+  // Go to Level 13 – DM screen
+  window.location.href = "level13.html";
+});
+
+    function launchConfetti(count) {
+      for (let i = 0; i < count; i++) {
+        const conf = document.createElement("div");
+        conf.classList.add("confetti");
+
+        // random color
+        const colors = ["#facc15", "#fb7185", "#38bdf8", "#a3e635", "#f97316"];
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+        conf.style.left = Math.random() * 100 + "vw";
+        const duration = 3 + Math.random() * 2;
+        const delay = Math.random() * 0.8;
+        conf.style.animationDuration = duration + "s";
+        conf.style.animationDelay = delay + "s";
+
+        document.body.appendChild(conf);
+
+        setTimeout(() => {
+          conf.remove();
+        }, (duration + delay) * 1000 + 500);
+      }
+    }
+  </script>
+</body>
+</html>

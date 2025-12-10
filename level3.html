@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 3 – Memory Dungeon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #1f2937 0, transparent 55%),
+        radial-gradient(circle at bottom, #0b1120 0, #020617 70%);
+      font-family: "Poppins", sans-serif;
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.35);
+      box-shadow: 0 0 10px rgba(248, 250, 252, 0.7);
+      animation: floatUp 13s linear infinite;
+      opacity: 0.35;
+    }
+
+    .particle:nth-child(1) { left: 8%; animation-duration: 16s; }
+    .particle:nth-child(2) { left: 22%; animation-duration: 12s; animation-delay: 2s; }
+    .particle:nth-child(3) { left: 38%; animation-duration: 14s; animation-delay: 1s; }
+    .particle:nth-child(4) { left: 54%; animation-duration: 11s; animation-delay: 3s; }
+    .particle:nth-child(5) { left: 68%; animation-duration: 15s; animation-delay: 4s; }
+    .particle:nth-child(6) { left: 82%; animation-duration: 10s; animation-delay: 5s; }
+    .particle:nth-child(7) { left: 92%; animation-duration: 17s; animation-delay: 1s; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(110vh); }
+      100% { transform: translateY(-20vh); }
+    }
+
+    /* Main dungeon card */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      width: 94%;
+      padding: 26px 26px 30px;
+      border-radius: 26px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.98));
+      box-shadow:
+        0 0 40px rgba(15, 23, 42, 1),
+        0 0 90px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      overflow: hidden;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #a5b4fc;
+      background: rgba(30, 64, 175, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #facc15;
+      box-shadow: 0 0 10px #facc15;
+    }
+
+    .title-block h1 {
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .title-block p {
+      font-size: 13px;
+      color: #e5e7eb;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    /* Dungeon gate */
+    .gate {
+      position: relative;
+      margin-top: 10px;
+      margin-bottom: 22px;
+      padding: 18px 18px 20px;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at top, rgba(248, 250, 252, 0.08), transparent 60%),
+        linear-gradient(160deg, #020617, #020617 60%, #020617);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      overflow: hidden;
+    }
+
+    .gate-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .gate-text {
+      font-size: 13px;
+      color: #e5e7eb;
+      opacity: 0.85;
+    }
+
+    .gate-status {
+      font-size: 12px;
+      color: #fbbf24;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+    }
+
+    .gate-door {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.1), rgba(15, 23, 42, 0.98));
+      box-shadow:
+        inset 0 20px 60px rgba(0, 0, 0, 0.9),
+        inset 0 -20px 60px rgba(0, 0, 0, 0.9);
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.8s ease, opacity 0.8s ease;
+    }
+
+    .gate-light {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center,
+        rgba(251, 191, 36, 0.22),
+        transparent 70%);
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      pointer-events: none;
+    }
+
+    .gate-open .gate-door {
+      transform: translateY(110%);
+      opacity: 0;
+    }
+
+    .gate-open .gate-light {
+      opacity: 1;
+    }
+
+    .gate-open .gate-status {
+      color: #bbf7d0;
+    }
+
+    /* Puzzle area */
+    .puzzle {
+      margin-top: 8px;
+    }
+
+    .puzzle-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    .tiles {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tile {
+      position: relative;
+      padding: 14px 14px 16px;
+      border-radius: 16px;
+      background: radial-gradient(circle at top left,
+        rgba(59, 130, 246, 0.32),
+        rgba(15, 23, 42, 1));
+      border: 1px solid rgba(148, 163, 184, 0.9);
+      box-shadow:
+        0 0 20px rgba(15, 23, 42, 1),
+        0 0 30px rgba(37, 99, 235, 0.45);
+      font-size: 14px;
+      color: #f9fafb;
+      cursor: grab;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+      animation: floatTile 4.5s ease-in-out infinite alternate;
+    }
+
+    .tile:nth-child(2) {
+      animation-delay: 0.6s;
+    }
+
+    .tile:nth-child(3) {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes floatTile {
+      0% {
+        transform: translateY(0) rotate(-1deg);
+      }
+      100% {
+        transform: translateY(-6px) rotate(1deg);
+      }
+    }
+
+    .tile.dragging {
+      opacity: 0.7;
+      box-shadow:
+        0 0 30px rgba(251, 191, 36, 0.7),
+        0 0 60px rgba(250, 204, 21, 0.5);
+      cursor: grabbing;
+    }
+
+    .tile-index {
+      font-size: 11px;
+      color: #cbd5f5;
+      opacity: 0.9;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .tile-text {
+      flex: 1;
+      text-align: left;
+    }
+
+    /* Explode animation when solved */
+    .tile.explode {
+      animation: explodeOut 0.9s forwards;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes explodeOut {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+        filter: blur(0);
+      }
+      100% {
+        transform: translateY(-40px) translateX(40px) scale(0.9);
+        opacity: 0;
+        filter: blur(3px);
+      }
+    }
+
+    .puzzle-info {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .status {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #a5b4fc;
+      min-height: 16px;
+    }
+
+    /* Proceed button */
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .proceed-btn {
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: not-allowed;
+      background: linear-gradient(135deg, #4b5563, #020617);
+      color: #9ca3af;
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      opacity: 0.7;
+    }
+
+    .proceed-btn.active {
+      cursor: pointer;
+      opacity: 1;
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      color: #f9fafb;
+      box-shadow:
+        0 10px 30px rgba(248, 113, 113, 0.6),
+        0 0 24px rgba(248, 250, 252, 0.6);
+    }
+
+    .proceed-btn.active:hover {
+      transform: translateY(-2px) scale(1.03);
+      filter: brightness(1.03);
+    }
+
+    .proceed-btn.active:active {
+      transform: translateY(0) scale(0.97);
+      filter: brightness(0.97);
+    }
+
+    /* Back link */
+    .back-link {
+      margin-top: 10px;
+      font-size: 11px;
+      text-align: left;
+      color: #6b7280;
+    }
+
+    .back-link a {
+      color: #e5e7eb;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(229, 231, 235, 0.6);
+    }
+
+    .back-link a:hover {
+      opacity: 0.8;
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding: 22px 18px 26px;
+        border-radius: 20px;
+      }
+
+      .title-block h1 {
+        font-size: 20px;
+      }
+
+      .tile {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Particles -->
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <!-- Main content -->
+  <main class="container">
+    <div class="top-row">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 3 · MEMORY DUNGEON
+      </div>
+
+      <div class="title-block">
+        <h1>Put the pieces of this memory in the right order.</h1>
+        <p>Float the lines into place and make the feeling make sense.</p>
+      </div>
+    </div>
+
+    <!-- Dungeon gate -->
+    <section id="gate" class="gate">
+      <div class="gate-inner">
+        <p class="gate-text">
+          A quiet door in the middle of the dungeon, waiting for you to remember things correctly.
+        </p>
+        <p class="gate-status" id="gateStatus">GATE LOCKED</p>
+      </div>
+      <div class="gate-door"></div>
+      <div class="gate-light"></div>
+    </section>
+
+    <!-- Puzzle -->
+    <section class="puzzle">
+      <div class="puzzle-label">Floating tile puzzle</div>
+
+      <div id="tiles" class="tiles">
+        <!-- Scrambled order on purpose -->
+        <article class="tile" draggable="true" data-line="1">
+          <div class="tile-text">But stayed loudly in my mind…</div>
+          <div class="tile-index">Line</div>
+        </article>
+
+        <article class="tile" draggable="true" data-line="2">
+          <div class="tile-text">And now… you matter more.</div>
+          <div class="tile-index">Line</div>
+        </article>
+
+        <article class="tile" draggable="true" data-line="0">
+          <div class="tile-text">You came into my life quietly…</div>
+          <div class="tile-index">Line</div>
+        </article>
+      </div>
+
+      <p class="puzzle-info">
+        Drag and reorder the tiles. When your heart gets the order right, this room will react.
+      </p>
+      <p id="statusText" class="status"></p>
+    </section>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button id="proceedButton" class="proceed-btn" disabled>
+        Proceed to Level 4
+      </button>
+    </div>
+
+    <p class="back-link">
+      or <a href="level2.html">step back to the doors</a>
+    </p>
+  </main>
+
+  <script>
+    const tilesContainer = document.getElementById("tiles");
+    const tiles = Array.from(document.querySelectorAll(".tile"));
+    const statusText = document.getElementById("statusText");
+    const gate = document.getElementById("gate");
+    const gateStatus = document.getElementById("gateStatus");
+    const proceedButton = document.getElementById("proceedButton");
+
+    let dragSrcTile = null;
+    let hasSolved = false;
+
+    tiles.forEach(tile => {
+      tile.addEventListener("dragstart", handleDragStart);
+      tile.addEventListener("dragover", handleDragOver);
+      tile.addEventListener("drop", handleDrop);
+      tile.addEventListener("dragend", handleDragEnd);
+    });
+
+    function handleDragStart(e) {
+      dragSrcTile = this;
+      this.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", "");
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+    }
+
+    function handleDrop(e) {
+      e.stopPropagation();
+      if (!dragSrcTile || dragSrcTile === this || hasSolved) return;
+
+      const children = Array.from(tilesContainer.children);
+      const srcIndex = children.indexOf(dragSrcTile);
+      const targetIndex = children.indexOf(this);
+
+      if (srcIndex < targetIndex) {
+        tilesContainer.insertBefore(dragSrcTile, this.nextSibling);
+      } else {
+        tilesContainer.insertBefore(dragSrcTile, this);
+      }
+
+      checkSolved();
+    }
+
+    function handleDragEnd() {
+      this.classList.remove("dragging");
+    }
+
+    function checkSolved() {
+      const current = Array.from(tilesContainer.children)
+        .map(tile => tile.dataset.line)
+        .join(",");
+
+      const correct = "0,1,2";
+
+      if (current === correct && !hasSolved) {
+        hasSolved = true;
+        onSolved();
+      } else if (!hasSolved) {
+        statusText.textContent = "You are close. Try a different order.";
+      }
+    }
+
+    function onSolved() {
+      statusText.textContent = "You placed it exactly how it feels in my head.";
+      gate.classList.add("gate-open");
+      gateStatus.textContent = "GATE OPEN";
+
+      // explode tiles
+      const orderedTiles = Array.from(tilesContainer.children);
+      orderedTiles.forEach((tile, index) => {
+        tile.style.setProperty("--delay", `${index * 0.08}s`);
+        tile.classList.add("explode");
+      });
+
+      proceedButton.disabled = false;
+      proceedButton.classList.add("active");
+    }
+
+    proceedButton.addEventListener("click", () => {
+      // When Level 4 is ready, this will take her there:
+      window.location.href = "level4.html";
+    });
+  </script>
+</body>
+</html>

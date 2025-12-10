@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 6 – The Bridge of Choices</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #0f172a 0, #020617 55%),
+        radial-gradient(circle at bottom, #020617 0, #020617 70%);
+      font-family: "Poppins", sans-serif;
+      color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Background mist / atmosphere */
+    .mist-layer {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 0, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(circle at 80% 100%, rgba(147, 51, 234, 0.18), transparent 60%);
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Main container */
+    .bridge-container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      width: 94%;
+      padding: 28px 26px 30px;
+      border-radius: 28px;
+      background: rgba(15, 23, 42, 0.92);
+      box-shadow:
+        0 0 50px rgba(15, 23, 42, 1),
+        0 0 110px rgba(15, 23, 42, 1);
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      overflow: hidden;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(59, 130, 246, 0.3);
+      color: #bfdbfe;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .header h1 {
+      margin-top: 14px;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .header p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #e5e7eb;
+      opacity: 0.9;
+    }
+
+    /* Bridge visual */
+    .bridge-wrap {
+      position: relative;
+      margin: 20px auto 28px;
+      max-width: 860px;
+      height: 140px;
+    }
+
+    .bridge-rail {
+      position: absolute;
+      left: 50%;
+      width: 120%;
+      max-width: 1100px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.9),
+        rgba(156, 163, 175, 0.8),
+        rgba(15, 23, 42, 0.9)
+      );
+      box-shadow:
+        0 0 35px rgba(148, 163, 184, 0.7),
+        0 0 75px rgba(56, 189, 248, 0.6);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+    }
+
+    .bridge-rail.top {
+      top: 20%;
+      height: 6px;
+    }
+
+    .bridge-rail.bottom {
+      bottom: 12%;
+      height: 10px;
+      background: linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 1),
+        rgba(148, 163, 184, 1),
+        rgba(15, 23, 42, 1)
+      );
+    }
+
+    .bridge-planks {
+      position: absolute;
+      left: 50%;
+      top: 30%;
+      width: 110%;
+      max-width: 980px;
+      height: 50px;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(15, 23, 42, 0.95) 0,
+        rgba(15, 23, 42, 0.95) 26px,
+        rgba(31, 41, 55, 0.98) 26px,
+        rgba(31, 41, 55, 0.98) 30px
+      );
+      border-radius: 40px;
+      box-shadow:
+        0 10px 45px rgba(0, 0, 0, 0.95),
+        0 0 35px rgba(56, 189, 248, 0.4);
+      overflow: hidden;
+    }
+
+    .bridge-glow {
+      position: absolute;
+      left: 50%;
+      top: 30%;
+      width: 140%;
+      height: 180%;
+      transform: translate(-50%, -10%);
+      background: radial-gradient(ellipse at center,
+        rgba(56, 189, 248, 0.22),
+        transparent 70%);
+      opacity: 0.4;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+
+    .bridge-rail.shaky {
+      transform: translateX(-50%) translateY(2px);
+      filter: blur(0.3px);
+      box-shadow:
+        0 0 25px rgba(248, 113, 113, 0.5),
+        0 0 50px rgba(248, 113, 113, 0.3);
+    }
+
+    .bridge-stable .bridge-rail {
+      transform: translateX(-50%) translateY(0);
+      filter: none;
+      box-shadow:
+        0 0 42px rgba(34, 197, 94, 0.8),
+        0 0 85px rgba(34, 197, 94, 0.7);
+    }
+
+    .bridge-stable .bridge-glow {
+      opacity: 0.9;
+    }
+
+    /* Questions area */
+    .questions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .questions {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .question-block {
+      padding: 16px 16px 18px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      box-shadow:
+        0 0 25px rgba(15, 23, 42, 1),
+        0 0 40px rgba(15, 23, 42, 0.7);
+    }
+
+    .question-label {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .choice-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-card {
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.98);
+      font-size: 13px;
+      color: #e5e7eb;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .choice-card:hover {
+      background: rgba(30, 64, 175, 0.6);
+      box-shadow:
+        0 0 18px rgba(59, 130, 246, 0.65),
+        0 0 26px rgba(15, 23, 42, 0.7);
+    }
+
+    .choice-card.selected {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      border-color: rgba(248, 250, 252, 0.95);
+      color: #f9fafb;
+      box-shadow:
+        0 0 26px rgba(34, 197, 94, 0.85),
+        0 0 40px rgba(56, 189, 248, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .choice-tag {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .choice-tag.best {
+      font-weight: 600;
+    }
+
+    /* Status + Next */
+    .status-text {
+      margin-top: 20px;
+      font-size: 13px;
+      text-align: center;
+      color: #e5e7eb;
+      opacity: 0.8;
+      min-height: 20px;
+    }
+
+    .status-text.subtle {
+      color: #f97316;
+    }
+
+    .status-text.stable {
+      color: #bbf7d0;
+    }
+
+    .next-wrap {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .next-btn {
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.18s ease;
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    }
+
+    .next-btn.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      box-shadow:
+        0 10px 30px rgba(22, 163, 74, 0.5),
+        0 0 22px rgba(187, 247, 208, 0.7);
+    }
+
+    .next-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .next-btn:active {
+      transform: translateY(0);
+    }
+
+    .back-link {
+      margin-top: 10px;
+      font-size: 11px;
+      text-align: center;
+      color: #6b7280;
+    }
+
+    .back-link a {
+      color: #e5e7eb;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(229, 231, 235, 0.6);
+    }
+
+    .back-link a:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="mist-layer"></div>
+
+  <main class="bridge-container">
+    <header class="header">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 6 · THE BRIDGE OF CHOICES
+      </div>
+      <h1>Every choice you make pulls this bridge closer to us.</h1>
+      <p>
+        Answer honestly. The bridge reacts to what you choose.
+      </p>
+    </header>
+
+    <!-- Bridge visual -->
+    <section id="bridgeSection" class="bridge-wrap">
+      <div class="bridge-rail top"></div>
+      <div class="bridge-planks"></div>
+      <div class="bridge-rail bottom"></div>
+      <div class="bridge-glow"></div>
+    </section>
+
+    <!-- Questions -->
+    <section class="questions">
+      <!-- Question 1 -->
+      <article class="question-block" data-question="q1">
+        <div class="question-label">Question One</div>
+        <div class="question-text">Do you love me?</div>
+        <div class="choice-row">
+          <button class="choice-card" data-question="q1" data-best="false">
+            <span>Yes</span>
+            <span class="choice-tag">simple, quiet, soft</span>
+          </button>
+          <button class="choice-card" data-question="q1" data-best="false">
+            <span>Yes… obviously 😌</span>
+            <span class="choice-tag">a little dramatic</span>
+          </button>
+          <button class="choice-card" data-question="q1" data-best="true">
+            <span>More than you’ll ever realize ❤️</span>
+            <span class="choice-tag best">the truth my heart prefers</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Question 2 -->
+      <article class="question-block" data-question="q2">
+        <div class="question-label">Question Two</div>
+        <div class="question-text">Where do you see us?</div>
+        <div class="choice-row">
+          <button class="choice-card" data-question="q2" data-best="false">
+            <span>Together</span>
+            <span class="choice-tag">the obvious answer</span>
+          </button>
+          <button class="choice-card" data-question="q2" data-best="false">
+            <span>Growing closer every day</span>
+            <span class="choice-tag">steady and real</span>
+          </button>
+          <button class="choice-card" data-question="q2" data-best="true">
+            <span>In a beautiful place… just you and me ❤️</span>
+            <span class="choice-tag best">exactly where I want us</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <p id="statusText" class="status-text">
+      The bridge is listening.
+    </p>
+
+    <div class="next-wrap">
+      <button id="nextButton" class="next-btn">
+        Proceed to Level 7
+      </button>
+    </div>
+
+    <p class="back-link">
+      or <a href="level5.html">step back into the forest</a>
+    </p>
+  </main>
+
+  <script>
+    const bridgeSection = document.getElementById("bridgeSection");
+    const rails = bridgeSection.querySelectorAll(".bridge-rail");
+    const statusText = document.getElementById("statusText");
+    const nextButton = document.getElementById("nextButton");
+    const choiceCards = document.querySelectorAll(".choice-card");
+
+    let selected = {
+      q1: null,
+      q2: null
+    };
+
+    function updateBridgeState() {
+      const q1Best = selected.q1 === "true";
+      const q2Best = selected.q2 === "true";
+
+      if (!selected.q1 || !selected.q2) {
+        rails.forEach(r => r.classList.remove("shaky"));
+        bridgeSection.classList.remove("bridge-stable");
+        statusText.textContent = "The bridge is listening.";
+        statusText.className = "status-text";
+        nextButton.classList.remove("show");
+        return;
+      }
+
+      if (q1Best && q2Best) {
+        // fully stable
+        rails.forEach(r => r.classList.remove("shaky"));
+        bridgeSection.classList.add("bridge-stable");
+        statusText.textContent = "The bridge feels steady. Our side looks closer now.";
+        statusText.className = "status-text stable";
+        nextButton.classList.add("show");
+      } else {
+        // gentle hint, no rejection
+        bridgeSection.classList.remove("bridge-stable");
+        rails.forEach(r => r.classList.add("shaky"));
+        statusText.textContent = "The bridge moves, but it still feels a little unsure. Try what your heart really wants.";
+        statusText.className = "status-text subtle";
+        nextButton.classList.remove("show");
+      }
+    }
+
+    choiceCards.forEach(card => {
+      card.addEventListener("click", () => {
+        const question = card.dataset.question;
+        const isBest = card.dataset.best;
+
+        // clear previous selection in this question
+        document
+          .querySelectorAll('.choice-card[data-question="' + question + '"]')
+          .forEach(c => c.classList.remove("selected"));
+
+        // mark new selection
+        card.classList.add("selected");
+        selected[question] = isBest;
+
+        updateBridgeState();
+      });
+    });
+
+    nextButton.addEventListener("click", () => {
+      // When Level 7 is ready, this will take her there:
+      window.location.href = "level7.html";
+    });
+  </script>
+</body>
+</html>

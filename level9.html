@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Level 9 – The Truth Mirror</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Simple font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: #020617;
+      font-family: "Poppins", sans-serif;
+      color: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(15,23,42,0.9) 0, #020617 55%),
+        radial-gradient(circle at top, rgba(56,189,248,0.2), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 92%;
+      max-width: 860px;
+      padding: 26px 24px 28px;
+      border-radius: 24px;
+      background: rgba(15,23,42,0.94);
+      border: 1px solid rgba(75,85,99,0.9);
+      box-shadow:
+        0 0 40px rgba(15,23,42,1),
+        0 0 90px rgba(15,23,42,1);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: rgba(55,65,81,0.9);
+      color: #e5e7eb;
+    }
+
+    .tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-top: 12px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+
+    .layout {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .info {
+      font-size: 13px;
+      color: #d1d5db;
+    }
+
+    .info p + p {
+      margin-top: 6px;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #9ca3af;
+      min-height: 18px;
+    }
+
+    .status.good {
+      color: #bbf7d0;
+    }
+
+    /* Mirror area */
+    .mirror-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Hammer */
+    .hammer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.9);
+      background: radial-gradient(circle at top, #111827, #020617);
+      box-shadow: 0 0 18px rgba(15,23,42,1);
+      cursor: pointer;
+      font-size: 22px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .hammer.selected {
+      transform: translateY(-2px) scale(1.05);
+      border-color: #f97316;
+      box-shadow:
+        0 0 26px rgba(248,113,113,0.8),
+        0 0 38px rgba(249,115,22,0.8);
+    }
+
+    .hammer-label {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    /* Mirror */
+    .mirror-wrap {
+      position: relative;
+      width: 260px;
+      height: 280px;
+      margin-top: 4px;
+    }
+
+    .mirror-inner {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 200px;
+      height: 260px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, #020617, #111827),
+        radial-gradient(circle at top, rgba(248,250,252,0.35), transparent 65%);
+      border: 1px solid rgba(156,163,175,0.9);
+      box-shadow:
+        0 0 35px rgba(148,163,184,0.8),
+        0 0 80px rgba(59,130,246,0.8);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.3s ease;
+    }
+
+    .mirror-inner:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 0 45px rgba(148,163,184,1),
+        0 0 95px rgba(56,189,248,1);
+    }
+
+    .mirror-prompt {
+      font-size: 13px;
+      text-align: center;
+      padding: 0 18px;
+      opacity: 0.9;
+    }
+
+    .mirror-crack {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(135deg, rgba(248,250,252,0.45), transparent 70%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .mirror-inner.broken {
+      animation: mirrorShake 0.4s ease;
+      opacity: 0;
+    }
+
+    @keyframes mirrorShake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      50% { transform: translateX(4px); }
+      75% { transform: translateX(-2px); }
+      100% { transform: translateX(0) scale(0.9); }
+    }
+
+    /* Pieces around mirror */
+    .pieces {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .pieces.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .piece {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      background:
+        linear-gradient(135deg, #020617, #111827),
+        radial-gradient(circle at top, rgba(248,250,252,0.25), transparent 70%);
+      border: 1px solid rgba(148,163,184,0.9);
+      box-shadow:
+        0 0 18px rgba(15,23,42,1),
+        0 0 32px rgba(148,163,184,0.5);
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* scattered positions */
+    .piece.pos1 { top: 10%; left: 0%; transform: translate(-30%, -20%); }
+    .piece.pos2 { top: 2%; right: 0%; transform: translate(30%, -20%); }
+    .piece.pos3 { bottom: 10%; left: -4%; transform: translate(-30%, 20%); }
+    .piece.pos4 { bottom: 18%; right: -4%; transform: translate(30%, 30%); }
+    .piece.pos5 { top: 45%; left: -6%; transform: translate(-35%, 0); }
+    .piece.pos6 { top: 52%; right: -6%; transform: translate(35%, 0); }
+
+    .piece.repaired {
+      transform: translate(0, 0) scale(0.6);
+      opacity: 0;
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+
+    /* Final mirror */
+    .mirror-final {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 200px;
+      height: 260px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, #020617, #111827),
+        radial-gradient(circle at top, rgba(248,250,252,0.4), transparent 70%);
+      border: 1px solid rgba(229,231,235,0.95);
+      box-shadow:
+        0 0 42px rgba(248,250,252,0.9),
+        0 0 90px rgba(56,189,248,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      overflow: hidden;
+    }
+
+    .mirror-final.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mirror-final-text {
+      font-size: 14px;
+      text-align: center;
+      padding: 0 18px;
+    }
+
+    /* Message and button */
+    .message-block {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(55,65,81,0.9);
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(6px);
+      overflow: hidden;
+      transition: max-height 0.8s ease, opacity 0.8s ease, transform 0.8s ease;
+      text-align: center;
+    }
+
+    .message-block.show {
+      max-height: 160px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message-line {
+      font-size: 16px;
+    }
+
+    .message-line + .message-line {
+      margin-top: 2px;
+    }
+
+    .next-btn {
+      margin-top: 14px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #f9fafb;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.18s ease;
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+
+    .next-btn.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      box-shadow:
+        0 10px 26px rgba(22,163,74,0.5),
+        0 0 18px rgba(187,247,208,0.7);
+    }
+
+    .next-btn:hover {
+      transform: translateY(0);
+    }
+
+    .next-btn:active {
+      transform: translateY(2px);
+    }
+
+    .back-link {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .back-link a {
+      color: #e5e7eb;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(229,231,235,0.7);
+    }
+
+    .back-link a:hover {
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <main class="container">
+    <header class="header">
+      <div class="tag">
+        <span class="tag-dot"></span>
+        LEVEL 9 · THE TRUTH MIRROR
+      </div>
+      <h1>The mirror only shows what is real.</h1>
+      <p class="subtitle">Pick up the hammer, tap the mirror once, and then bring every piece back home.</p>
+    </header>
+
+    <section class="layout">
+      <div class="info">
+        <p>
+          First the mirror is complete. Then it shatters.  
+          You are the one who decides if it goes back to the way it was.
+        </p>
+        <p>
+          When every piece is back where it belongs, it stops showing any face  
+          and only tells you what has always been true.
+        </p>
+        <p id="status" class="status">
+          Tap the hammer to pick it up. Then tap the mirror once.
+        </p>
+      </div>
+
+      <div class="mirror-area">
+        <div class="hammer-label">Tap to hold the hammer</div>
+        <button id="hammer" class="hammer">🔨</button>
+
+        <div class="mirror-wrap">
+          <!-- Original mirror -->
+          <div id="mirror" class="mirror-inner">
+            <div class="mirror-prompt">
+              Once you’re holding the hammer,<br/>tap here.
+            </div>
+            <div class="mirror-crack"></div>
+          </div>
+
+          <!-- Broken pieces around -->
+          <div id="pieces" class="pieces">
+            <div class="piece pos1" data-id="1"></div>
+            <div class="piece pos2" data-id="2"></div>
+            <div class="piece pos3" data-id="3"></div>
+            <div class="piece pos4" data-id="4"></div>
+            <div class="piece pos5" data-id="5"></div>
+            <div class="piece pos6" data-id="6"></div>
+          </div>
+
+          <!-- Final restored mirror -->
+          <div id="finalMirror" class="mirror-final">
+            <div class="mirror-final-text">
+              Truth is… you’re always in my mind.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Text + Continue -->
+    <section id="messageBlock" class="message-block">
+      <p class="message-line">Truth is…</p>
+      <p class="message-line">you’re always in my mind.</p>
+      <button id="nextBtn" class="next-btn">Continue</button>
+    </section>
+
+    <p class="back-link">
+      or <a href="level8.html">step back to the maze</a>
+    </p>
+  </main>
+
+  <script>
+    const hammer = document.getElementById("hammer");
+    const mirror = document.getElementById("mirror");
+    const statusEl = document.getElementById("status");
+    const piecesWrap = document.getElementById("pieces");
+    const pieces = Array.from(document.querySelectorAll(".piece"));
+    const finalMirror = document.getElementById("finalMirror");
+    const messageBlock = document.getElementById("messageBlock");
+    const nextBtn = document.getElementById("nextBtn");
+
+    let hammerSelected = false;
+    let mirrorBroken = false;
+    let repairedCount = 0;
+    const totalPieces = pieces.length;
+
+    // Pick hammer
+    hammer.addEventListener("click", () => {
+      hammerSelected = !hammerSelected;
+      if (hammerSelected) {
+        hammer.classList.add("selected");
+        statusEl.textContent = "Now tap the mirror once.";
+      } else {
+        hammer.classList.remove("selected");
+        statusEl.textContent = "Tap the hammer to pick it up. Then tap the mirror once.";
+      }
+    });
+
+    // Break mirror
+    mirror.addEventListener("click", () => {
+      if (!hammerSelected || mirrorBroken) return;
+
+      mirrorBroken = true;
+      mirror.classList.add("broken");
+
+      statusEl.textContent = "Now gently tap each piece to bring it back to the mirror.";
+
+      setTimeout(() => {
+        mirror.style.display = "none";
+        piecesWrap.classList.add("active");
+      }, 280);
+    });
+
+    // Click pieces to auto repair
+    pieces.forEach((piece) => {
+      piece.addEventListener("click", () => {
+        if (!mirrorBroken) return;
+        if (piece.classList.contains("repaired")) return;
+
+        piece.classList.add("repaired");
+        repairedCount++;
+
+        if (repairedCount === totalPieces) {
+          onAllPiecesRepaired();
+        }
+      });
+    });
+
+    function onAllPiecesRepaired() {
+      statusEl.textContent = "The mirror is whole again.";
+      statusEl.classList.add("good");
+
+      setTimeout(() => {
+        piecesWrap.classList.remove("active");
+        finalMirror.classList.add("show");
+        messageBlock.classList.add("show");
+        nextBtn.classList.add("show");
+      }, 500);
+    }
+
+    nextBtn.addEventListener("click", () => {
+      // Next level (10)
+      window.location.href = "level10.html";
+    });
+  </script>
+</body>
+</html>
